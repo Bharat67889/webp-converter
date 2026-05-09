@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fast Image to WebP Converter | Free Online Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-6">
+
+    <div class="max-w-xl w-full bg-white rounded-3xl shadow-2xl p-8 border border-slate-100">
+        <h1 class="text-3xl font-extrabold text-slate-800 text-center mb-2">Image to WebP</h1>
+        <p class="text-slate-500 text-center mb-8 text-sm">Convert PNG/JPG to Next-Gen WebP format instantly.</p>
+
+        <div id="dropZone" class="border-3 border-dashed border-blue-200 rounded-2xl p-10 text-center hover:bg-blue-50 transition-all cursor-pointer">
+            <input type="file" id="fileInput" accept="image/*" class="hidden">
+            <div class="text-blue-500 mb-4">
+                <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            </div>
+            <p class="text-slate-600 font-medium">Click or Drag & Drop your image</p>
+        </div>
+
+        <div id="resultArea" class="mt-8 hidden border-t pt-6">
+            <div class="flex items-center justify-between bg-slate-50 p-4 rounded-xl">
+                <span id="fileName" class="text-sm font-semibold text-slate-700 truncate mr-2">image.png</span>
+                <button id="downloadBtn" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700 transition-all">Download WebP</button>
+            </div>
+        </div>
+
+        <canvas id="canvas" class="hidden"></canvas>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const resultArea = document.getElementById('resultArea');
+        const canvas = document.getElementById('canvas');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        dropZone.onclick = () => fileInput.click();
+
+        fileInput.onchange = (e) => handleFile(e.target.files[0]);
+
+        function handleFile(file) {
+            if (!file) return;
+            document.getElementById('fileName').innerText = file.name.split('.')[0] + ".webp";
+            
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    
+                    // The Magic: Converting to WebP in browser
+                    const webpUrl = canvas.toDataURL('image/webp', 0.8);
+                    
+                    downloadBtn.onclick = () => {
+                        const link = document.createElement('a');
+                        link.download = file.name.split('.')[0] + ".webp";
+                        link.href = webpUrl;
+                        link.click();
+                    };
+                    
+                    resultArea.classList.remove('hidden');
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>
